@@ -1,9 +1,17 @@
 // --- Socket.io Client Connection Setup ---
 let socket = null;
 if (typeof io !== 'undefined') {
-  // If running via local file protocol, connect to localhost:3000, else default to page origin
-  const socketUrl = window.location.origin.includes('file://') ? 'http://localhost:3000' : undefined;
-  socket = io(socketUrl);
+  const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  const isFileProtocol = window.location.protocol === 'file:';
+  
+  if (isLocalhost) {
+    socket = io();
+  } else if (isFileProtocol) {
+    socket = io('http://localhost:3000');
+  } else {
+    // Hosted on static hosting like GitHub Pages - don't attempt connection
+    socket = null;
+  }
 }
 
 // --- Programmatic Winning Combinations Generator ---
