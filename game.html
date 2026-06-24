@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic-Tac-Toe | Game Arena</title>
+  <meta name="description" content="Immersive game arena featuring real-time logical analysis, board hints, simulated matchmaking chat, and clean sound synthesis.">
+  
+  <!-- Google Fonts for Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Fullscreen Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Arena Container -->
+  <div class="view-wrapper">
+    <section id="arena-screen" class="screen active">
+      <div class="arena-container">
+        
+        <!-- Header -->
+        <header class="app-header arena-header">
+          <button id="back-to-dash-btn" class="glass-btn secondary-btn back-btn">
+            <i class="fas fa-arrow-left"></i> Dashboard
+          </button>
+          <div class="arena-title">
+            <h2 id="arena-game-title">TIC-TAC-TOE</h2>
+            <span class="game-mode-badge" id="arena-mode-badge">PVP LOCAL</span>
+          </div>
+          <div class="header-controls">
+            <button id="arena-sound-toggle-btn" class="icon-btn" title="Toggle Sound">
+              <i class="fas fa-volume-up"></i>
+            </button>
+          </div>
+        </header>
+
+        <!-- Arena Setup Selection View -->
+        <div id="arena-setup-view">
+          <div class="arena-setup-container">
+            
+            <!-- Step 1: Game Grid Level Selector -->
+            <div class="glass-panel selection-panel">
+              <h3><span class="number-badge">1</span> Select Tic-Tac-Toe Game</h3>
+              <div class="game-cards-container">
+                <!-- Classic Tic-Tac-Toe 3x3 -->
+                <div class="game-card active" data-game="classic">
+                  <div class="card-glow"></div>
+                  <div class="game-card-icon"><i class="fas fa-hashtag"></i></div>
+                  <h4>Classic (3&times;3)</h4>
+                  <p>Fast-paced traditional grid played with your choice of skins. Line of 3 wins.</p>
+                </div>
+                
+                <!-- Quantum Tic-Tac-Toe 4x4 -->
+                <div class="game-card" data-game="coins">
+                  <div class="card-glow"></div>
+                  <div class="game-card-icon"><i class="fas fa-cubes"></i></div>
+                  <h4>Quantum (4&times;4)</h4>
+                  <p>Expanded grid matrix. Connect 4 matching tokens to claim victory. Deep logical strategy.</p>
+                </div>
+
+                <!-- Cosmic Tic-Tac-Toe 5x5 -->
+                <div class="game-card" data-game="quantum">
+                  <div class="card-glow"></div>
+                  <div class="game-card-icon"><i class="fas fa-circle-nodes"></i></div>
+                  <h4>Cosmic (5&times;5)</h4>
+                  <p>Massive grid challenge. Line of 4 tokens wins. Extremely high tactical complexity.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: Competitor Options & Skins -->
+            <div class="glass-panel selection-panel">
+              <h3><span class="number-badge">2</span> Configure Competitor</h3>
+              
+              <!-- Tab Mode Buttons -->
+              <div class="match-mode-selector">
+                <button class="match-mode-btn active" data-matchmode="pvp-local">
+                  <i class="fas fa-users"></i> Local PvP
+                </button>
+                <button class="match-mode-btn" data-matchmode="pvp-online">
+                  <i class="fas fa-network-wired"></i> Online Match (Simulated)
+                </button>
+                <button class="match-mode-btn" data-matchmode="ai">
+                  <i class="fas fa-microchip"></i> AI Opponent
+                </button>
+              </div>
+
+              <!-- Marker Theme Skin Selector -->
+              <div class="skin-selector-container">
+                <label class="config-section-label">Select Marker Skin</label>
+                <div class="skin-btn-group">
+                  <button class="skin-btn active" data-skin="classic">
+                    <i class="fas fa-shapes"></i> Classic (X &amp; O)
+                  </button>
+                  <button class="skin-btn" data-skin="coins">
+                    <i class="fas fa-coins"></i> Coins (Gold &amp; Silver)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Local PvP inputs -->
+              <div class="config-section active" id="config-pvp-local">
+                <div class="player-names-group">
+                  <div class="form-group">
+                    <label for="p1-name-input">Player 1 Name (X / Gold)</label>
+                    <input type="text" id="p1-name-input" placeholder="Player X" value="Player 1">
+                  </div>
+                  <div class="form-group">
+                    <label for="p2-name-input">Player 2 Name (O / Silver)</label>
+                    <input type="text" id="p2-name-input" placeholder="Player O" value="Player 2">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Online Simulated Match details -->
+              <div class="config-section" id="config-pvp-online">
+                <p class="config-desc">
+                  <i class="fas fa-circle-info"></i> Jump in the queue to matchmaking! Lobbies, typing indicators, and chat panels will sync online once connected to a competitor.
+                </p>
+              </div>
+
+              <!-- AI Options -->
+              <div class="config-section" id="config-ai">
+                <div class="ai-difficulty-container">
+                  <label>Select AI Difficulty Matrix</label>
+                  <div class="ai-btn-group">
+                    <button class="ai-diff-btn active" data-difficulty="easy">
+                      <i class="fas fa-seedling"></i> Simple Bot
+                    </button>
+                    <button class="ai-diff-btn" data-difficulty="hard">
+                      <i class="fas fa-brain"></i> Unbeatable DeepTac
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Start Match Action -->
+            <button id="start-match-btn" class="glass-btn primary-btn large-btn launch-btn">
+              <i class="fas fa-play"></i> LAUNCH MATCH
+            </button>
+          </div>
+        </div>
+
+        <!-- Arena Play View (Initially Hidden) -->
+        <div id="arena-play-view" style="display: none;">
+          <!-- Arena Main Grid -->
+          <div class="arena-grid">
+            
+            <!-- Column 1: Scoreboard and resets -->
+            <div class="arena-col-left">
+              <!-- Turn Indicator -->
+              <div class="glass-panel turn-indicator-panel">
+                <span class="indicator-pulse" id="turn-dot"></span>
+                <span id="turn-text">Gold Coin's Turn</span>
+              </div>
+  
+              <!-- Scores -->
+              <div class="arena-scores-container">
+                <div class="glass-panel score-card" id="score-card-x">
+                  <span class="score-symbol" id="arena-symbol-x">
+                    <div class="coin-marker coin-gold" style="width:26px; height:26px;"></div>
+                  </span>
+                  <span class="player-name" id="arena-name-x">Player 1</span>
+                  <span class="score-val" id="arena-score-x">0</span>
+                </div>
+                
+                <div class="glass-panel score-card" id="score-card-draws">
+                  <span class="score-symbol draw-icon"><i class="fas fa-handshake"></i></span>
+                  <span class="player-name">Draws</span>
+                  <span class="score-val" id="arena-score-draws">0</span>
+                </div>
+                
+                <div class="glass-panel score-card" id="score-card-o">
+                  <span class="score-symbol" id="arena-symbol-o">
+                    <div class="coin-marker coin-silver" style="width:26px; height:26px;"></div>
+                  </span>
+                  <span class="player-name" id="arena-name-o">Player 2</span>
+                  <span class="score-val" id="arena-score-o">0</span>
+                </div>
+              </div>
+  
+              <!-- Arena Controls -->
+              <div class="arena-match-controls">
+                <button id="reset-board-btn" class="glass-btn primary-btn">
+                  <i class="fas fa-rotate-left"></i> Reset Match
+                </button>
+                <button id="clear-scores-btn" class="glass-btn secondary-btn">
+                  <i class="fas fa-trash-can"></i> Clear Scores
+                </button>
+                <button id="exit-match-btn" class="glass-btn secondary-btn">
+                  <i class="fas fa-sliders"></i> Exit Match
+                </button>
+              </div>
+            </div>
+  
+            <!-- Column 2: The Interactive Coin Grid -->
+            <div class="arena-col-center">
+              <div class="glass-panel board-container" id="board-container-panel">
+                <!-- Dynamically populated by script.js -->
+                <div class="board-grid" id="game-board"></div>
+                
+                <!-- SVG Winning Line Overlay -->
+                <svg class="winning-line-svg" id="winning-line-svg" viewBox="0 0 100 100" pointer-events="none" aria-hidden="true">
+                  <line x1="0" y1="0" x2="0" y2="0" id="winning-line" class="winning-line-path" />
+                </svg>
+              </div>
+            </div>
+  
+            <!-- Column 3: Logical Analysis / Chat Panels -->
+            <div class="arena-col-right">
+              
+              <!-- Logical Analysis Panel -->
+              <div class="glass-panel analysis-panel">
+                <h3><i class="fas fa-chart-line"></i> Logical Analysis</h3>
+                
+                <!-- Live Evaluation Bar -->
+                <div class="eval-section">
+                  <div class="eval-label-container">
+                    <span id="eval-label-left" class="marker-x">Gold Adv</span>
+                    <span id="eval-value">Draw State</span>
+                    <span id="eval-label-right" class="marker-o">Silver Adv</span>
+                  </div>
+                  <div class="eval-bar-container">
+                    <div class="eval-bar-fill" id="eval-bar-fill"></div>
+                  </div>
+                </div>
+  
+                <!-- AI Hint Suggestion -->
+                <div class="insight-box">
+                  <p class="insight-title"><i class="fas fa-microchip"></i> Strategic Oracle recommendation:</p>
+                  <p id="insight-move-text">Calculating best next move...</p>
+                  <button id="highlight-hint-btn" class="glass-btn small-btn secondary-btn hint-btn">
+                    <i class="fas fa-eye"></i> Highlight Hint
+                  </button>
+                </div>
+  
+                <!-- Decision Tree Matrix Image -->
+                <div class="logical-image-container">
+                  <div class="hologram-grid-overlay"></div>
+                  <img src="logical_analysis.png" alt="Decision Tree Logical Analysis Diagram" class="logical-analysis-img">
+                  <span class="hud-tag">DECISION_TREE_MATRIX_V2.9</span>
+                </div>
+              </div>
+  
+              <!-- Simulated Chat Panel (Only visible in PvP Online mode) -->
+              <div class="glass-panel chat-panel" id="lobby-chat-panel" style="display: none;">
+                <h3><i class="fas fa-message"></i> Lobby Chat</h3>
+                <div class="chat-logs" id="chat-logs-container">
+                  <!-- Chat messages populated dynamically -->
+                </div>
+                <div class="chat-quick-replies">
+                  <button class="quick-reply-btn">GG!</button>
+                  <button class="quick-reply-btn">Good luck!</button>
+                  <button class="quick-reply-btn">Oops!</button>
+                  <button class="quick-reply-btn">Nice move!</button>
+                </div>
+                <div class="chat-input-row">
+                  <input type="text" id="chat-input" placeholder="Type message..." maxlength="30">
+                  <button id="chat-send-btn" class="glass-btn primary-btn"><i class="fas fa-paper-plane"></i></button>
+                </div>
+              </div>
+  
+            </div>
+  
+          </div>
+        </div>
+
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Game Over Result Modal Overlay -->
+  <div class="modal-overlay" id="result-modal">
+    <div class="glass-panel modal-card">
+      <div class="modal-icon-container">
+        <i class="fas fa-trophy" id="modal-icon-winner"></i>
+        <i class="fas fa-handshake" id="modal-icon-draw" style="display: none;"></i>
+      </div>
+      <h2 id="modal-title">Game Over!</h2>
+      <p id="modal-message">Gold coin has won the match!</p>
+      <div class="modal-btn-row">
+        <button id="modal-new-game-btn" class="glass-btn primary-btn large-btn">
+          <i class="fas fa-rotate-left"></i> Play Again
+        </button>
+        <button id="modal-dash-btn" class="glass-btn secondary-btn large-btn">
+          <i class="fas fa-home"></i> Exit to Dashboard
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Real-Time Matchmaking Queue Overlay Modal -->
+  <div class="modal-overlay" id="matchmaking-modal">
+    <div class="glass-panel modal-card matchmaking-card">
+      <div class="radar-scan">
+        <div class="scan-line"></div>
+        <div class="radar-dot dot-1"></div>
+        <div class="radar-dot dot-2"></div>
+      </div>
+      <h2>Matchmaking Queue</h2>
+      <p id="matchmaking-status-text">Searching for active competitors...</p>
+      <div class="matchmaking-details">
+        <div class="player-search-profile">
+          <span class="user-avatar-icon" id="search-player-avatar"><i class="fas fa-user-ninja"></i></span>
+          <span class="search-name" id="search-player-name">PlayerName</span>
+        </div>
+        <div class="vs-text">VS</div>
+        <div class="opponent-search-profile">
+          <div class="searching-spinner-ring"></div>
+          <span class="user-avatar-icon" id="search-opponent-avatar" style="display: none;"><i class="fas fa-user-astronaut"></i></span>
+          <span class="search-name" id="search-opponent-name">Searching...</span>
+        </div>
+      </div>
+      <button id="cancel-matchmaking-btn" class="glass-btn secondary-btn">
+        <i class="fas fa-rectangle-xmark"></i> Cancel Matchmaking
+      </button>
+    </div>
+  </div>
+
+  <!-- Socket.io Client -->
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <!-- Custom JS -->
+  <script src="script.js"></script>
+</body>
+</html>

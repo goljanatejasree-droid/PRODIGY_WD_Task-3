@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic-Tac-Toe | Dashboard</title>
+  <meta name="description" content="Configure profiles, climb the win-rate leaderboard, select grid challenges, and match online in our premium retro-modern Tic-Tac-Toe game.">
+  
+  <!-- Google Fonts for Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Fullscreen Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Dashboard Container -->
+  <div class="view-wrapper">
+    <section id="dashboard-screen" class="screen active">
+      <div class="dashboard-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+          <div class="logo-area">
+            <h1>TIC-TAC-<span class="logo-accent">TOE</span></h1>
+            <p class="subtitle">Select your grid challenge, climb the ranks, claim victory</p>
+          </div>
+          <div class="header-controls">
+            <button id="sound-toggle-btn" class="icon-btn" aria-label="Toggle Sound" title="Toggle Sound">
+              <i class="fas fa-volume-up"></i>
+            </button>
+            <button id="theme-toggle-btn" class="icon-btn" aria-label="Toggle Theme" title="Toggle Theme">
+              <i class="fas fa-moon"></i>
+            </button>
+          </div>
+        </header>
+
+        <!-- Dashboard Layout Grid -->
+        <div class="dashboard-grid">
+          
+          <!-- Left Column: User Profile & Leaderboard -->
+          <div class="dash-column-left">
+            <!-- User Profile Card -->
+            <div class="glass-panel profile-panel">
+              <h3><i class="fas fa-user-circle"></i> Player Profile</h3>
+              
+              <!-- Sign-In Form View -->
+              <div class="profile-setup" id="profile-setup-view">
+                <div class="form-group">
+                  <label for="username-input">Enter Username</label>
+                  <input type="text" id="username-input" placeholder="PlayerName" max="12">
+                </div>
+                
+                <div class="avatar-selector">
+                  <label>Select Avatar</label>
+                  <div class="avatar-grid">
+                    <button class="avatar-btn active" data-avatar="ninja" title="Ninja"><i class="fas fa-user-ninja"></i></button>
+                    <button class="avatar-btn" data-avatar="astronaut" title="Astronaut"><i class="fas fa-user-astronaut"></i></button>
+                    <button class="avatar-btn" data-avatar="secret" title="Spy"><i class="fas fa-user-secret"></i></button>
+                    <button class="avatar-btn" data-avatar="robot" title="Cyborg"><i class="fas fa-robot"></i></button>
+                    <button class="avatar-btn" data-avatar="crown" title="Royal"><i class="fas fa-crown"></i></button>
+                    <button class="avatar-btn" data-avatar="ghost" title="Phantom"><i class="fas fa-ghost"></i></button>
+                  </div>
+                </div>
+                
+                <button id="save-profile-btn" class="glass-btn primary-btn large-btn">
+                  <i class="fas fa-check-double"></i> Save Profile
+                </button>
+              </div>
+
+              <!-- Logged In Stats View -->
+              <div class="profile-stats-card" id="profile-stats-view" style="display: none;">
+                <div class="stats-header">
+                  <div class="user-info">
+                    <span id="user-display-avatar" class="user-avatar-icon"><i class="fas fa-user-ninja"></i></span>
+                    <div class="user-text">
+                      <h4 id="user-display-name">PlayerName</h4>
+                      <p class="rank-tag">Rank: Coin Master</p>
+                    </div>
+                  </div>
+                  <button id="edit-profile-btn" class="icon-btn small-btn" title="Edit Profile">
+                    <i class="fas fa-pen"></i>
+                  </button>
+                </div>
+                <div class="stats-grid">
+                  <div class="stat-box">
+                    <span class="stat-num" id="stat-played">0</span>
+                    <span class="stat-lbl">Matches</span>
+                  </div>
+                  <div class="stat-box">
+                    <span class="stat-num marker-x" id="stat-wins">0</span>
+                    <span class="stat-lbl">Wins</span>
+                  </div>
+                  <div class="stat-box">
+                    <span class="stat-num marker-o" id="stat-losses">0</span>
+                    <span class="stat-lbl">Losses</span>
+                  </div>
+                  <div class="stat-box">
+                    <span class="stat-num" id="stat-draws">0</span>
+                    <span class="stat-lbl">Draws</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Arcade Leaderboard -->
+            <div class="glass-panel leaderboard-panel">
+              <h3><i class="fas fa-trophy"></i> Nexus Leaderboard</h3>
+              <div class="leaderboard-table-container">
+                <table class="leaderboard-table">
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Player</th>
+                      <th>Win Rate</th>
+                      <th>Games</th>
+                    </tr>
+                  </thead>
+                  <tbody id="leaderboard-body">
+                    <!-- Populated dynamically by JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Arena Gate Panel -->
+          <div class="dash-column-right">
+            <div class="glass-panel gate-panel">
+              <div class="gate-icon"><i class="fas fa-gamepad"></i></div>
+              <h2>READY FOR THE ARENA?</h2>
+              <p class="gate-desc">Step inside to configure your match parameters, choose your marker theme, and test your logic across three grid size challenges.</p>
+              
+              <div class="arena-features">
+                <div class="feature-item">
+                  <i class="fas fa-hashtag feature-ico"></i>
+                  <div class="feature-txt">
+                    <strong>Grid Level Challenges</strong>
+                    <span>Classic 3x3, Quantum 4x4, and Cosmic 5x5 boards.</span>
+                  </div>
+                </div>
+                
+                <div class="feature-item">
+                  <i class="fas fa-coins feature-ico"></i>
+                  <div class="feature-txt">
+                    <strong>Dual Marker Skins</strong>
+                    <span>Switch between Neon X/O and 3D Metallic Coins dynamically.</span>
+                  </div>
+                </div>
+
+                <div class="feature-item">
+                  <i class="fas fa-network-wired feature-ico"></i>
+                  <div class="feature-txt">
+                    <strong>Competitor Options</strong>
+                    <span>Play Local PvP, VS AI, or live Socket.io Online matches.</span>
+                  </div>
+                </div>
+              </div>
+              
+              <button id="enter-arena-btn" class="glass-btn primary-btn large-btn launch-btn">
+                <i class="fas fa-door-open"></i> ENTER GAME ARENA
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Socket.io Client -->
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <!-- Custom JS -->
+  <script src="script.js"></script>
+</body>
+</html>
